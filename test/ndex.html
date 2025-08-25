@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduConnect - Authentication</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: #2563eb;
+            --color-secondary: #059669;
+            --color-accent: #dc2626;
+            --color-bg: #f8fafc;
+            --color-surface: #ffffff;
+            --color-text: #1e293b;
+            --color-text-secondary: #64748b;
+            --color-border: #e2e8f0;
+            --color-success: #10b981;
+            --color-error: #ef4444;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            padding: var(--spacing-lg) var(--spacing-xl);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            background: var(--color-primary);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .brand-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-text);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-xl);
+        }
+
+        .auth-card {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: var(--spacing-xl);
+            width: 100%;
+            max-width: 450px;
+            border: 1px solid var(--color-border);
+        }
+
+        .user-type-selector {
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .user-type-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            text-align: center;
+            color: var(--color-text);
+        }
+
+        .user-type-buttons {
+            display: flex;
+            gap: var(--spacing-sm);
+            background: var(--color-bg);
+            padding: 4px;
+            border-radius: var(--radius-md);
+        }
+
+        .user-type-btn {
+            flex: 1;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: none;
+            background: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .user-type-btn.active {
+            background: var(--color-surface);
+            color: var(--color-text);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-type-btn:hover:not(.active) {
+            color: var(--color-text);
+        }
+
+        .tab-navigation {
+            display: flex;
+            background: var(--color-bg);
+            border-radius: var(--radius-md);
+            padding: 4px;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .tab-button {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: var(--spacing-md);
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-button.active {
+            color: var(--color-text);
+            background: var(--color-surface);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .form-section h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            color: var(--color-text);
+            text-align: center;
+        }
+
+        .form-section p {
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-xl);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: var(--spacing-sm);
+            color: var(--color-text);
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--spacing-md);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            background: var(--color-surface);
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            color: var(--color-text);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-input.error {
+            border-color: var(--color-error);
+        }
+
+        .error-message {
+            color: var(--color-error);
+            font-size: 0.8rem;
+            margin-top: var(--spacing-sm);
+            min-height: 1rem;
+        }
+
+        .btn {
+            width: 100%;
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .text-link {
+            color: var(--color-primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .text-link:hover {
+            text-decoration: underline;
+        }
+
+        .switch-auth {
+            text-align: center;
+            margin-top: var(--spacing-xl);
+            padding-top: var(--spacing-xl);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .switch-auth p {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .success-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--color-success);
+            color: white;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .success-toast.show {
+            transform: translateX(0);
+        }
+
+        .user-type-info {
+            background: var(--color-bg);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-lg);
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .user-type-info.company {
+            border-left-color: var(--color-secondary);
+        }
+
+        .user-type-info.school {
+            border-left-color: var(--color-accent);
+        }
+
+        .user-type-info h4 {
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            color: var(--color-text);
+        }
+
+        .user-type-info p {
+            font-size: 0.8rem;
+            color: var(--color-text-secondary);
+            margin: 0;
+            text-align: left;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: var(--spacing-md);
+            }
+
+            .auth-card {
+                padding: var(--spacing-lg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo">EC</div>
+                    <span class="brand-name">EduConnect</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="auth-card">
+                <!-- User Type Selector -->
+                <div class="user-type-selector">
+                    <h3 class="user-type-title">Select Account Type</h3>
+                    <div class="user-type-buttons">
+                        <button class="user-type-btn active" data-type="student">Student</button>
+                        <button class="user-type-btn" data-type="company">Company</button>
+                        <button class="user-type-btn" data-type="school">School</button>
+                    </div>
+                </div>
+
+                <!-- User Type Information -->
+                <div class="user-type-info" id="userTypeInfo">
+                    <h4>Student Account</h4>
+                    <p>Access courses, track progress, connect with companies and schools for opportunities.</p>
+                </div>
+
+                <!-- Tab Navigation -->
+                <nav class="tab-navigation">
+                    <button class="tab-button active" id="loginTab">Login</button>
+                    <button class="tab-button" id="signupTab">Sign Up</button>
+                    <button class="tab-button" id="forgotTab">Reset</button>
+                </nav>
+
+                <!-- Login Form -->
+                <section class="form-section active" id="loginSection">
+                    <h2>Welcome back</h2>
+                    <p>Sign in to your account to continue</p>
+
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="loginEmail" class="form-label">Email</label>
+                            <input type="email" id="loginEmail" class="form-input" placeholder="Enter your email" required>
+                            <div class="error-message" id="loginEmailError"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="loginPassword" class="form-label">Password</label>
+                            <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password" required>
+                            <div class="error-message" id="loginPasswordError"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="loginSubmit">
+                            <span class="btn-text">Sign In</span>
+                            <div class="spinner" style="display: none;"></div>
+                        </button>
+
+                        <div style="text-align: center; margin-top: var(--spacing-lg);">
+                            <a href="#" class="text-link" id="forgotPasswordLink">Forgot your password?</a>
+                        </div>
+                    </form>
+
+                    <div class="switch-auth">
+                        <p>Don't have an account? <a href="#" class="text-link" id="switchToSignup">Sign up</a></p>
+                    </div>
+                </section>
+
+                <!-- Sign Up Form -->
+                <section class="form-section" id="signupSection">
+                    <h2>Create account</h2>
+                    <p>Join EduConnect and start your journey</p>
+
+                    <form id="signupForm">
+                        <!-- Common fields -->
+                        <div class="form-group">
+                            <label for="signupName" class="form-label">Full Name</label>
+                            <input type="text" id="signupName" class="form-input" placeholder="Enter your full name" required>
+                            <div class="error-message" id="signupNameError"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signupEmail" class="form-label">Email</label>
+                            <input type="email" id="signupEmail" class="form-input" placeholder="Enter your email" required>
+                            <div class="error-message" id="signupEmailError"></div>
+                        </div>
+
+                        <!-- Student specific fields -->
+                        <div class="form-group student-fields">
+                            <label for="studentId" class="form-label">Student ID</label>
+                            <input type="text" id="studentId" class="form-input" placeholder="Enter your student ID">
+                            <div class="error-message" id="studentIdError"></div>
+                        </div>
+
+                        <div class="form-group student-fields">
+                            <label for="university" class="form-label">University</label>
+                            <input type="text" id="university" class="form-input" placeholder="Enter your university">
+                            <div class="error-message" id="universityError"></div>
+                        </div>
+
+                        <!-- Company specific fields -->
+                        <div class="form-group company-fields" style="display: none;">
+                            <label for="companyName" class="form-label">Company Name</label>
+                            <input type="text" id="companyName" class="form-input" placeholder="Enter company name">
+                            <div class="error-message" id="companyNameError"></div>
+                        </div>
+
+                        <div class="form-group company-fields" style="display: none;">
+                            <label for="industry" class="form-label">Industry</label>
+                            <input type="text" id="industry" class="form-input" placeholder="Enter your industry">
+                            <div class="error-message" id="industryError"></div>
+                        </div>
+
+                        <!-- School specific fields -->
+                        <div class="form-group school-fields" style="display: none;">
+                            <label for="schoolName" class="form-label">School Name</label>
+                            <input type="text" id="schoolName" class="form-input" placeholder="Enter school name">
+                            <div class="error-message" id="schoolNameError"></div>
+                        </div>
+
+                        <div class="form-group school-fields" style="display: none;">
+                            <label for="accreditation" class="form-label">Accreditation Number</label>
+                            <input type="text" id="accreditation" class="form-input" placeholder="Enter accreditation number">
+                            <div class="error-message" id="accreditationError"></div>
+                        </div>
+
+                        <!-- Common password fields -->
+                        <div class="form-group">
+                            <label for="signupPassword" class="form-label">Password</label>
+                            <input type="password" id="signupPassword" class="form-input" placeholder="Create a password" required>
+                            <div class="error-message" id="signupPasswordError"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmPassword" class="form-label">Confirm Password</label>
+                            <input type="password" id="confirmPassword" class="form-input" placeholder="Confirm your password" required>
+                            <div class="error-message" id="confirmPasswordError"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="signupSubmit">
+                            <span class="btn-text">Create Account</span>
+                            <div class="spinner" style="display: none;"></div>
+                        </button>
+                    </form>
+
+                    <div class="switch-auth">
+                        <p>Already have an account? <a href="#" class="text-link" id="switchToLogin">Log in</a></p>
+                    </div>
+                </section>
+
+                <!-- Forgot Password Form -->
+                <section class="form-section" id="forgotSection">
+                    <h2>Reset password</h2>
+                    <p>Enter your email and we'll send you a verification code</p>
+
+                    <form id="forgotForm">
+                        <div class="form-group">
+                            <label for="forgotEmail" class="form-label">Email</label>
+                            <input type="email" id="forgotEmail" class="form-input" placeholder="Enter your email" required>
+                            <div class="error-message" id="forgotEmailError"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="forgotSubmit">
+                            <span class="btn-text">Send Verification Code</span>
+                            <div class="spinner" style="display: none;"></div>
+                        </button>
+                    </form>
+
+                    <div class="switch-auth">
+                        <p>Remember your password? <a href="#" class="text-link" id="backToLogin">Log in</a></p>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Success Toast -->
+    <div class="success-toast" id="successToast"></div>
+
+    <script>
+        // State management
+        let currentView = 'login';
+        let currentUserType = 'student';
+
+        // User type information
+        const userTypeInfo = {
+            student: {
+                title: 'Student Account',
+                description: 'Access courses, track progress, connect with companies and schools for opportunities.',
+                class: ''
+            },
+            company: {
+                title: 'Company Account',
+                description: 'Post job opportunities, find talented students, collaborate with educational institutions.',
+                class: 'company'
+            },
+            school: {
+                title: 'School Account',
+                description: 'Manage courses, track student progress, partner with companies for placements.',
+                class: 'school'
+            }
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeUserTypeSelector();
+            initializeTabNavigation();
+            initializeFormValidation();
+            initializeViewSwitching();
+        });
+
+        // User type selector
+        function initializeUserTypeSelector() {
+            const userTypeButtons = document.querySelectorAll('.user-type-btn');
+            const userTypeInfoElement = document.getElementById('userTypeInfo');
+
+            userTypeButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Update active button
+                    userTypeButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update current user type
+                    currentUserType = this.dataset.type;
+                    
+                    // Update info display
+                    const info = userTypeInfo[currentUserType];
+                    userTypeInfoElement.className = `user-type-info ${info.class}`;
+                    userTypeInfoElement.querySelector('h4').textContent = info.title;
+                    userTypeInfoElement.querySelector('p').textContent = info.description;
+                    
+                    // Show/hide relevant form fields
+                    updateFormFields();
+                });
+            });
+        }
+
+        // Update form fields based on user type
+        function updateFormFields() {
+            const studentFields = document.querySelectorAll('.student-fields');
+            const companyFields = document.querySelectorAll('.company-fields');
+            const schoolFields = document.querySelectorAll('.school-fields');
+
+            // Hide all specific fields
+            studentFields.forEach(field => field.style.display = 'none');
+            companyFields.forEach(field => field.style.display = 'none');
+            schoolFields.forEach(field => field.style.display = 'none');
+
+            // Show relevant fields
+            if (currentUserType === 'student') {
+                studentFields.forEach(field => field.style.display = 'block');
+            } else if (currentUserType === 'company') {
+                companyFields.forEach(field => field.style.display = 'block');
+            } else if (currentUserType === 'school') {
+                schoolFields.forEach(field => field.style.display = 'block');
+            }
+        }
+
+        // Tab navigation
+        function initializeTabNavigation() {
+            const tabs = document.querySelectorAll('.tab-button');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const targetView = this.id.replace('Tab', '').toLowerCase();
+                    switchView(targetView);
+                });
+            });
+        }
+
+        // View switching
+        function initializeViewSwitching() {
+            document.getElementById('switchToSignup').addEventListener('click', function(e) {
+                e.preventDefault();
+                switchView('signup');
+            });
+
+            document.getElementById('switchToLogin').addEventListener('click', function(e) {
+                e.preventDefault();
+                switchView('login');
+            });
+
+            document.getElementById('forgotPasswordLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                switchView('forgot');
+            });
+
+            document.getElementById('backToLogin').addEventListener('click', function(e) {
+                e.preventDefault();
+                switchView('login');
+            });
+        }
+
+        function switchView(view) {
+            currentView = view;
+
+            // Update tabs
+            document.querySelectorAll('.tab-button').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Update sections
+            document.querySelectorAll('.form-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Activate new view
+            const newTab = document.getElementById(view + 'Tab');
+            const newSection = document.getElementById(view + 'Section');
+
+            if (newTab && newSection) {
+                newTab.classList.add('active');
+                newSection.classList.add('active');
+                clearAllErrors();
+            }
+        }
+
+        // Form validation
+        function initializeFormValidation() {
+            // Login form
+            document.getElementById('loginForm').addEventListener('submit', handleLoginSubmit);
+            
+            // Signup form
+            document.getElementById('signupForm').addEventListener('submit', handleSignupSubmit);
+            
+            // Forgot form
+            document.getElementById('forgotForm').addEventListener('submit', handleForgotSubmit);
+        }
+
+        // Validation functions
+        function validateEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        function validatePassword(password) {
+            return password.length >= 8;
+        }
+
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            const inputElement = document.getElementById(elementId.replace('Error', ''));
+            if (errorElement) {
+                errorElement.textContent = message;
+            }
+            if (inputElement) {
+                inputElement.classList.add('error');
+            }
+            return false;
+        }
+
+        function clearError(elementId) {
+            const errorElement = document.getElementById(elementId);
+            const inputElement = document.getElementById(elementId.replace('Error', ''));
+            if (errorElement) {
+                errorElement.textContent = '';
+            }
+            if (inputElement) {
+                inputElement.classList.remove('error');
+            }
+            return true;
+        }
+
+        function clearAllErrors() {
+            document.querySelectorAll('.error-message').forEach(error => {
+                error.textContent = '';
+            });
+            document.querySelectorAll('.form-input').forEach(input => {
+                input.classList.remove('error');
+            });
+        }
+
+        // Form submission handlers
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            clearAllErrors();
+            let isValid = true;
+
+            // Basic validation
+            if (!email) {
+                showError('loginEmailError', 'Email is required');
+                isValid = false;
+            } else if (!validateEmail(email)) {
+                showError('loginEmailError', 'Please enter a valid email address');
+                isValid = false;
+            }
+
+            if (!password) {
+                showError('loginPasswordError', 'Password is required');
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            const submitBtn = document.getElementById('loginSubmit');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const spinner = submitBtn.querySelector('.spinner');
+
+            // Show loading state
+            submitBtn.disabled = true;
+            btnText.style.display = 'none';
+            spinner.style.display = 'block';
+
+            // Simulate API call
+            setTimeout(() => {
+                const userData = {
+                    name: 'Test User',
+                    email: email,
+                    userType: currentUserType,
+                    loginTime: new Date().toISOString()
+                };
+                
+                sessionStorage.setItem('userData', JSON.stringify(userData));
+                sessionStorage.setItem('isLoggedIn', 'true');
+                
+                // Redirect based on user type
+                redirectToDashboard();
+            }, 1500);
+        }
+
+        function handleForgotSubmit(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('forgotEmail').value.trim();
+            
+            clearAllErrors();
+            let isValid = true;
+
+            if (!email) {
+                showError('forgotEmailError', 'Email is required');
+                isValid = false;
+            } else if (!validateEmail(email)) {
+                showError('forgotEmailError', 'Please enter a valid email address');
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            const submitBtn = document.getElementById('forgotSubmit');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const spinner = submitBtn.querySelector('.spinner');
+
+            // Show loading state
+            submitBtn.disabled = true;
+            btnText.style.display = 'none';
+            spinner.style.display = 'block';
+
+            // Simulate API call
+            setTimeout(() => {
+                submitBtn.disabled = false;
+                btnText.style.display = 'block';
+                spinner.style.display = 'none';
+
+                showSuccessToast(`Verification code sent to ${email}! Check your inbox.`);
+                document.getElementById('forgotForm').reset();
+            }, 1500);
+        }
+
+        // Redirect to appropriate dashboard
+        function redirectToDashboard() {
+            const userData = JSON.parse(sessionStorage.getItem('userData'));
+            const userType = userData.userType;
+            
+            switch(userType) {
+                case 'student':
+                    window.location.href = 'student-dashboard.html?success=true&action=' + currentView;
+                    break;
+                case 'company':
+                    window.location.href = 'company-dashboard.html?success=true&action=' + currentView;
+                    break;
+                case 'school':
+                    window.location.href = 'school-dashboard.html?success=true&action=' + currentView;
+                    break;
+                default:
+                    window.location.href = 'dashboard.html?success=true&action=' + currentView;
+            }
+        }
+
+        // Success toast
+        function showSuccessToast(message) {
+            const toast = document.getElementById('successToast');
+            toast.textContent = message;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
+           
+    

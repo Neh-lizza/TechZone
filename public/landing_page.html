@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internconnect - Student Company Reviews</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS Reset */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Color Palette */
+            --color-dark: #1A1A1A;
+            --color-light: #F9F7F3;
+            --color-primary: #10B981;
+            --color-accent: #F59E0B;
+            --color-neutral-100: #F5F5F5;
+            --color-neutral-200: #E5E5E5;
+            --color-neutral-300: #D4D4D4;
+            --color-neutral-400: #A3A3A3;
+            --color-neutral-500: #737373;
+            --color-neutral-600: #525252;
+            --color-neutral-700: #404040;
+            --color-neutral-800: #262626;
+            --color-neutral-900: #171717;
+            
+            /* Spacing */
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --spacing-2xl: 3rem;
+            --spacing-3xl: 4rem;
+            
+            /* Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            
+            /* Typography */
+            --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-size-xs: 0.75rem;
+            --font-size-sm: 0.875rem;
+            --font-size-base: 1rem;
+            --font-size-lg: 1.125rem;
+            --font-size-xl: 1.25rem;
+            --font-size-2xl: 1.5rem;
+            --font-size-3xl: 1.875rem;
+            --font-size-4xl: 2.25rem;
+            
+            /* Transitions */
+            --transition-fast: 150ms ease-in-out;
+            --transition-base: 250ms ease-in-out;
+            --transition-slow: 350ms ease-in-out;
+        }
+
+        /* Light mode variables */
+        [data-theme="light"] {
+            --color-bg: var(--color-light);
+            --color-surface: #FFFFFF;
+            --color-text: var(--color-dark);
+            --color-text-secondary: var(--color-neutral-600);
+            --color-border: var(--color-neutral-200);
+            --color-input-bg: #FFFFFF;
+            --color-input-border: var(--color-neutral-300);
+            --gradient-bg: linear-gradient(135deg, var(--color-light) 0%, #FFFFFF 100%);
+        }
+
+        /* Dark mode variables */
+        [data-theme="dark"] {
+            --color-bg: var(--color-dark);
+            --color-surface: var(--color-neutral-800);
+            --color-text: var(--color-light);
+            --color-text-secondary: var(--color-neutral-300);
+            --color-border: var(--color-neutral-700);
+            --color-input-bg: var(--color-neutral-800);
+            --color-input-border: var(--color-neutral-600);
+            --gradient-bg: linear-gradient(135deg, var(--color-dark) 0%, var(--color-neutral-900) 100%);
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--gradient-bg);
+            color: var(--color-text);
+            transition: background-color var(--transition-base), color var(--transition-base);
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: var(--spacing-md) var(--spacing-xl);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: all var(--transition-base);
+        }
+
+        [data-theme="dark"] .navbar {
+            background: rgba(26, 26, 26, 0.95);
+        }
+
+        .logo {
+            font-size: var(--font-size-2xl);
+            font-weight: bold;
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--spacing-xl);
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--color-text);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color var(--transition-fast);
+        }
+
+        .nav-links a:hover {
+            color: var(--color-primary);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: var(--font-size-lg);
+            color: var(--color-text);
+            transition: color var(--transition-fast);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-3xl) var(--spacing-xl);
+            background: var(--gradient-bg);
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: var(--font-size-4xl);
+            font-weight: bold;
+            margin-bottom: var(--spacing-lg);
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: var(--font-size-xl);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-2xl);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: center;
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .btn {
+            padding: var(--spacing-md) var(--spacing-xl);
+            border-radius: var(--radius-lg);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all var(--transition-base);
+            border: 2px solid transparent;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: transparent;
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border-color: var(--color-border);
+            color: var(--color-text);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            transform: translateY(-2px);
+        }
+
+        /* Features Section */
+        .features {
+            padding: var(--spacing-3xl) var(--spacing-xl);
+            background: var(--color-surface);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: var(--font-size-3xl);
+            margin-bottom: var(--spacing-2xl);
+            color: var(--color-text);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-2xl);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--color-bg);
+            padding: var(--spacing-2xl);
+            border-radius: var(--radius-xl);
+            text-align: center;
+            transition: transform var(--transition-base), box-shadow var(--transition-base);
+            border: 1px solid var(--color-border);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .feature-title {
+            font-size: var(--font-size-xl);
+            margin-bottom: var(--spacing-md);
+            color: var(--color-text);
+        }
+
+        .feature-description {
+            color: var(--color-text-secondary);
+        }
+
+        /* Companies Carousel */
+        .companies {
+            padding: var(--spacing-3xl) var(--spacing-xl);
+            background: var(--gradient-bg);
+        }
+
+        .carousel-container {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform var(--transition-slow);
+            gap: var(--spacing-lg);
+        }
+
+        .carousel-item {
+            min-width: calc(33.333% - var(--spacing-lg));
+            flex: 0 0 auto;
+            background: var(--color-surface);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            text-align: center;
+            border: 1px solid var(--color-border);
+            transition: transform var(--transition-base), box-shadow var(--transition-base);
+        }
+
+        .carousel-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .company-logo {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-lg);
+            margin: 0 auto var(--spacing-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-neutral-100);
+            font-size: 2rem;
+            color: var(--color-primary);
+        }
+
+        [data-theme="dark"] .company-logo {
+            background: var(--color-neutral-800);
+        }
+
+        .company-name {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            color: var(--color-text);
+        }
+
+        .company-rating {
+            color: var(--color-accent);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .company-description {
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-sm);
+        }
+
+        .carousel-controls {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-2xl);
+        }
+
+        .carousel-btn {
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .carousel-btn:hover {
+            background: var(--color-accent);
+            transform: translateY(-2px);
+        }
+
+        .carousel-indicators {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-xl);
+        }
+
+        .indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--color-neutral-300);
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .indicator.active {
+            background: var(--color-primary);
+            transform: scale(1.2);
+        }
+
+        /* Reviews Section */
+        .reviews {
+            padding: var(--spacing-3xl) var(--spacing-xl);
+            background: var(--color-surface);
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: var(--spacing-2xl);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .review-card {
+            background: var(--color-bg);
+            padding: var(--spacing-2xl);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--color-border);
+            transition: transform var(--transition-base);
+        }
+
+        .review-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .review-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--color-neutral-100);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--color-primary);
+        }
+
+        [data-theme="dark"] .review-avatar {
+            background: var(--color-neutral-800);
+        }
+
+        .review-info h4 {
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .review-info p {
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-sm);
+        }
+
+        .review-rating {
+            color: var(--color-accent);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .review-text {
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--color-surface);
+            padding: var(--spacing-3xl) var(--spacing-xl);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-2xl);
+        }
+
+        .footer-section h3 {
+            color: var(--color-text);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .footer-links a {
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+
+        .footer-links a:hover {
+            color: var(--color-primary);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: var(--spacing-2xl);
+            padding-top: var(--spacing-lg);
+            border-top: 1px solid var(--color-border);
+            color: var(--color-text-secondary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: var(--font-size-3xl);
+            }
+            
+            .hero-subtitle {
+                font-size: var(--font-size-lg);
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .carousel-item {
+                min-width: calc(50% - var(--spacing-lg));
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .carousel-item {
+                min-width: 100%;
+            }
+            
+            .hero-title {
+                font-size: var(--font-size-2xl);
+            }
+        }
+
+        /* Loading Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Scroll animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i>
+            Internconnect
+        </div>
+        <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#companies">Companies</a></li>
+            <li><a href="#reviews">Reviews</a></li>
+            
+             <li><a href="index.html">SignIn</a></li>
+        </ul>
+        <button class="theme-toggle" onclick="toggleTheme()">
+            <i class="fas fa-moon"></i>
+        </button>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title animate-in">Discover Your Dream Company</h1>
+            <p class="hero-subtitle animate-in">Read authentic reviews from students, explore company cultures, and find the perfect internship or job opportunity tailored to your career goals.</p>
+            <div class="cta-buttons">
+                <a href="#companies" class="btn btn-primary">Explore Companies</a>
+                <a href="#reviews" class="btn btn-outline">Read Reviews</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <h2 class="section-title reveal">Why Choose Internconnect?</h2>
+        <div class="features-grid">
+            <div class="feature-card reveal">
+                <div class="feature-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <h3 class="feature-title">Authentic Reviews</h3>
+                <p class="feature-description">Read honest reviews from students who've actually worked at these companies. No sponsored content, just real experiences.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <h3 class="feature-title">Company Insights</h3>
+                <p class="feature-description">Get insider information about company culture, work environment, and what it's really like to work there.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="feature-title">Career Growth</h3>
+                <p class="feature-description">Discover companies that invest in their employees' growth and provide excellent learning opportunities.</p>
+            </div>
+           <div class="feature-card reveal">
+    <div class="feature-icon">
+        <i class="fas fa-handshake"></i>
+    </div>
+    <h3 class="feature-title">Industry Connections</h3>
+    <p class="feature-description">Build valuable networks with top companies, mentors, and peers to boost your career prospects.</p>
+</div>
+
+        </div>
+    </section>
+
+    <!-- Companies Carousel -->
+    <section id="companies" class="companies">
+        <h2 class="section-title reveal">Featured Companies</h2>
+        <div class="carousel-container">
+            <div class="carousel-track" id="carouselTrack">
+                <!-- Company items will be added dynamically -->
+            </div>
+            <div class="carousel-controls">
+                <button class="carousel-btn" onclick="moveCarousel(-1)">Previous</button>
+                <button class="carousel-btn" onclick="moveCarousel(1)">Next</button>
+            </div>
+            <div class="carousel-indicators" id="carouselIndicators">
+                <!-- Indicators will be added dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <!-- Reviews Section -->
+<section id="reviews" class="reviews">
+    <h2 class="section-title reveal">Student Reviews</h2>
+    <div class="reviews-grid">
+        <div class="review-card reveal">
+            <div class="review-header">
+                <div class="review-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="review-info">
+                    <h4>Chantal Nguefack</h4>
+                    <p>Computer Science Student</p>
+                </div>
+            </div>
+            <div class="review-rating">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+            </div>
+            <p class="review-text">"The internship program at JongoHub was fantastic! The mentorship was very supportive and I gained hands-on experience in software development."</p>
+        </div>
+        <div class="review-card reveal">
+            <div class="review-header">
+                <div class="review-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="review-info">
+                    <h4>Emmanuel Tchinda</h4>
+                    <p>Business Administration Student</p>
+                </div>
+            </div>
+            <div class="review-rating">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star-half-alt"></i>
+            </div>
+            <p class="review-text">"TechChantier gave me an amazing exposure to real-world projects. The team was welcoming and I learned how businesses adopt technology effectively."</p>
+        </div>
+        <div class="review-card reveal">
+            <div class="review-header">
+                <div class="review-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="review-info">
+                    <h4>Estelle Nkemdilim</h4>
+                    <p>Design Student</p>
+                </div>
+            </div>
+            <div class="review-rating">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+            </div>
+            <p class="review-text">"AppSpace has a vibrant creative culture. The projects challenged me and the feedback from senior designers was invaluable for my growth."</p>
+        </div>
+        <div class="review-card reveal">
+            <div class="review-header">
+                <div class="review-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="review-info">
+                    <h4>Jean-Paul Mboumbou</h4>
+                    <p>Information Systems Student</p>
+                </div>
+            </div>
+            <div class="review-rating">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star-half-alt"></i>
+                <i class="fas fa-star"></i>
+            </div>
+            <p class="review-text">"Mountain Hub provided a structured internship program. I learned valuable skills and the support from supervisors was excellent."</p>
+        </div>
+        <div class="review-card reveal">
+            <div class="review-header">
+                <div class="review-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="review-info">
+                    <h4>Patricia Abomo</h4>
+                    <p>Marketing Student</p>
+                </div>
+            </div>
+            <div class="review-rating">
+                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+            </div>
+            <p class="review-text">"I had a fantastic learning experience at JongoHub. The projects were challenging, and I gained practical skills that textbooks don’t teach."</p>
+        </div>
+        <div class="review-card reveal">
+            <div class="review-header">
+                <div class="review-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="review-info">
+                    <h4>David Nlend</h4>
+                    <p>Engineering Student</p>
+                </div>
+            </div>
+            <div class="review-rating">
+                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            </div>
+            <p class="review-text">"AppSpace helped me polish my technical and teamwork skills. The mentors were patient and guided us through real-world problems effectively."</p>
+        </div>
+    </div>
+    </div>
+
+</section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Internconnect</h3>
+                <p>Helping students make informed career decisions through authentic company reviews and insights.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#companies">Companies</a></li>
+                    <li><a href="#reviews">Reviews</a></li>
+                    <li><a href="#about">About Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Connect With Us</h3>
+                <ul class="footer-links">
+                    <li><a href="#"><i class="fab fa-linkedin"></i> LinkedIn</a></li>
+                    <li><a href="#"><i class="fab fa-twitter"></i> Twitter</a></li>
+                    <li><a href="#"><i class="fab fa-instagram"></i> Instagram</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2024 Internconnect. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Theme Toggle
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', newTheme);
+            
+            const icon = document.querySelector('.theme-toggle i');
+            icon.className = newTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+            
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Load saved theme
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            
+            const icon = document.querySelector('.theme-toggle i');
+            icon.className = savedTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+            
+            initializeCarousel();
+            initializeAnimations();
+            startAutoCarousel();
+        });
+
+        // Carousel functionality
+        let currentCarouselIndex = 0;
+        let carouselInterval;
+
+        const companies = [
+           
+           
+    {
+        name: "JongoHub",
+        rating: 4.9,
+        description: "A secure collaboration platform connecting student interns across institutions.",
+        image: "assets/companies/jongohub.jpg"
+    },
+    {
+        name: "TechChantier",
+        rating: 4.7,
+        description: "Innovation hub supporting startups and tech projects with mentorship and resources.",
+        image: "assets/companies/techchantier.jpg"
+    },
+    {
+        name: "AppSpace",
+        rating: 4.8,
+        description: "Software development agency specializing in mobile and web applications.",
+        image: "assets/companies/appspace.jpg"
+    },
+    {
+        name: "Mountain Hub",
+        rating: 4.6,
+        description: "Academic and student-focused hub providing internship and career support.",
+        image: "assets/companies/mountainhub.jpg"
+    }
+    
+];
+
+
+        function initializeCarousel() {
+            const track = document.getElementById('carouselTrack');
+            const indicators = document.getElementById('carouselIndicators');
+            
+            companies.forEach((company, index) => {
+                // Create carousel item
+                const item = document.createElement('div');
+                item.className = 'carousel-item';
+                item.innerHTML = `
+                    <div class="company-logo">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <h3 class="company-name">${company.name}</h3>
+                    <div class="company-rating">
+                        ${generateStars(company.rating)}
+                    </div>
+                    <p class="company-description">${company.description}</p>
+                `;
+                track.appendChild(item);
+                
+                // Create indicator
+                const indicator = document.createElement('div');
+                indicator.className = 'indicator' + (index === 0 ? ' active' : '');
+                indicator.onclick = () => moveToSlide(index);
+                indicators.appendChild(indicator);
+            });
+        }
+
+        function generateStars(rating) {
+            const fullStars = Math.floor(rating);
+            const halfStar = rating % 1 >= 0.5;
+            let stars = '';
+            
+            for (let i = 0; i < fullStars; i++) {
+                stars += '<i class="fas fa-star"></i>';
+            }
+            
+            if (halfStar) {
+                stars += '<i class="fas fa-star-half-alt"></i>';
+            }
+            
+            const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+            for (let i = 0; i < emptyStars; i++) {
+                stars += '<i class="far fa-star"></i>';
+            }
+            
+            return stars;
+        }
+
+        function moveCarousel(direction) {
+            clearInterval(carouselInterval);
+            const newIndex = (currentCarouselIndex + direction + companies.length) % companies.length;
+            moveToSlide(newIndex);
+            startAutoCarousel();
+        }
+
+        function moveToSlide(index) {
+            currentCarouselIndex = index;
+            const track = document.getElementById('carouselTrack');
+            const items = document.querySelectorAll('.carousel-item');
+            const indicators = document.querySelectorAll('.indicator');
+            
+            track.style.transform = `translateX(-${index * (100 / 3)}%)`;
+            
+            indicators.forEach((indicator, i) => {
+                indicator.classList.toggle('active', i === index);
+            });
+        }
+
+        function startAutoCarousel() {
+            clearInterval(carouselInterval);
+            carouselInterval = setInterval(() => {
+                moveCarousel(1);
+            }, 5000);
+        }
+
+        // Scroll animations
+        function initializeAnimations() {
+            const revealElements = document.querySelectorAll('.reveal');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            });
+            
+            revealElements.forEach(element => {
+                observer.observe(element);
+            });
+        }
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
